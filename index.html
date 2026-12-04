@@ -209,6 +209,11 @@ footer .legal{border-top:1px solid rgba(255,255,255,.08);padding-top:22px;paddin
 .rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}.rv.d3{transition-delay:.3s}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.scroll{display:none}html{scroll-behavior:auto}}
 </style>
+<!-- Píxel de Meta: pega el ID del conjunto de datos en PIXEL_ID. Vacío = no se carga nada. -->
+<script>
+const PIXEL_ID='';
+if(PIXEL_ID){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',PIXEL_ID);fbq('track','PageView');}
+</script>
 </head>
 <body>
 
@@ -420,7 +425,9 @@ footer .legal{border-top:1px solid rgba(255,255,255,.08);padding-top:22px;paddin
 <div class="modal" id="politica" role="dialog" aria-modal="true"><div>
   <h3>Política de tratamiento de datos</h3>
   <p>RESCAR Propiedad Raíz recoge tu nombre, celular, correo y mensaje solo para contactarte sobre la información que pediste y sobre sus proyectos inmobiliarios.</p>
-  <p>Tus datos no se venden ni se comparten con terceros. Puedes conocer, actualizar, rectificar o pedir que eliminemos tus datos en cualquier momento escribiendo al WhatsApp +57 314 613 2743, como lo establece la Ley 1581 de 2012 y el Decreto 1377 de 2013.</p>
+  <p>Para medir las visitas a esta página y mostrar nuestros anuncios usamos el píxel de Meta (Facebook e Instagram), que guarda cookies en tu navegador. Puedes bloquearlas o borrarlas desde la configuración de tu navegador.</p>
+  <p>Si nos escribes por Instagram, usamos ManyChat para responderte automáticamente y, si nos autorizas, guardamos tu usuario y las respuestas que nos des (plazo de compra, presupuesto y día preferido de visita), solo para atender tu solicitud. ManyChat, Meta y Google pueden almacenar estos datos en servidores fuera de Colombia, con las medidas de seguridad de esos proveedores.</p>
+  <p>Tus datos no se venden. Solo los tratan, por nuestra cuenta, los proveedores que usamos para atenderte (Meta, ManyChat y Google, que recibe los formularios de esta página). Puedes conocer, actualizar, rectificar o pedir que eliminemos tus datos en cualquier momento escribiendo al WhatsApp +57 314 613 2743, como lo establece la Ley 1581 de 2012 y el Decreto 1377 de 2013.</p>
   <button class="btn btn-verde" style="justify-self:start" onclick="this.closest('.modal').classList.remove('on')">Entendido</button></div></div>
 
 <script>
@@ -432,6 +439,8 @@ const fmt=n=>'$'+Math.round(n/1e6).toLocaleString('es-CO')+' M';
 const m2=n=>Math.round(n).toLocaleString('es-CO')+' m²';
 const waLink=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 $$('[data-wa]').forEach(a=>{a.href=waLink(a.dataset.wa);a.target='_blank';a.rel='noopener'});
+// evento Contact al abrir WhatsApp (Meta lo usa para medir conversaciones)
+document.addEventListener('click',e=>{const a=e.target.closest('a[href*="wa.me"]');if(a&&typeof fbq==='function')fbq('track','Contact')});
 $('#anio').textContent=new Date().getFullYear();
 // encabezado y menú
 const hdr=$('#top'); addEventListener('scroll',()=>hdr.classList.toggle('solido',scrollY>40),{passive:true});
@@ -455,6 +464,8 @@ addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==
 // política
 [$('#verPolitica'),$('#verPolitica2')].forEach(a=>a.onclick=e=>{e.preventDefault();$('#politica').classList.add('on')});
 $('#politica').onclick=e=>{if(e.target.id==='politica')e.currentTarget.classList.remove('on')};
+// abrir la política desde enlaces externos (rescar.us/#politica, p. ej. desde ManyChat)
+const abrirPoliticaHash=()=>{if(location.hash==='#politica')$('#politica').classList.add('on')};abrirPoliticaHash();addEventListener('hashchange',abrirPoliticaHash);
 // galerías
 const fig=(src,cap,i,list)=>`<figure data-i="${i}"><img src="${src.replace('.webp','_m.webp')}" alt="${cap}" loading="lazy">${cap?`<figcaption>${cap}</figcaption>`:''}</figure>`;
 const OBRA=['IMG_6377','IMG_6379','IMG_6411','IMG_6420','IMG_6416','IMG_6401'].map(n=>`img/${n}.webp`);
@@ -466,7 +477,7 @@ $$('#galG figure').forEach(f=>f.onclick=()=>abrirLb(GAL,+f.dataset.i));
 // lotes y plano
 let LOTES=[],sel=null,fotoI=0;
 const ficha=$('#ficha');
-function verLote(l){sel=l;fotoI=0;$$('#plan .lote').forEach(p=>p.classList.toggle('sel',+p.dataset.id===l.id));pintarFicha()}
+function verLote(l){if(sel&&sel.id!==l.id&&typeof fbq==='function')fbq('track','ViewContent',{content_name:'Lote '+l.id,content_category:'La Virginia'});sel=l;fotoI=0;$$('#plan .lote').forEach(p=>p.classList.toggle('sel',+p.dataset.id===l.id));pintarFicha()}
 function pintarFicha(){const l=sel;if(!l)return;const v=l.estado==='vendido';
   const foto=l.fotos.length?`<img src="${l.fotos[fotoI]}" alt="Lote ${l.id}, foto real"><span class="sello">Foto real · 9 nov 2026</span>${l.fotos.length>1?'<button class="nav prev" aria-label="Foto anterior">‹</button><button class="nav next" aria-label="Foto siguiente">›</button>':''}`:`<div class="sinfoto">Fotos del lote ${l.id} muy pronto.<br>Ven a conocerlo en persona.</div>`;
   ficha.innerHTML=`<div class="fotos">${foto}</div><div class="cuerpo"><div><span class="estado ${v?'vendido':''}">${v?'Vendido':l.estado==='reservado'?'Reservado':'Disponible'}</span></div><h3>Lote ${l.id}</h3>
