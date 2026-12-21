@@ -10,9 +10,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { taller } from './casas.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+let ANCHO = 0, ALTO = 0; const medir = () => { const c = $('#c'), d = document.documentElement; ANCHO = c.clientWidth || d.clientWidth; ALTO = c.clientHeight || d.clientHeight; }; $('#c').style.cssText = 'width:100%;height:100%'; medir();
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const Q = new URLSearchParams(location.search);
-const movil = innerWidth < 760 || Q.has('movil');
+const movil = ANCHO < 760 || Q.has('movil');
 let semilla = 7; const az = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
 const entre = (a, b) => a + (b - a) * az(), lim = (x, a, b) => Math.min(b, Math.max(a, x)), sua = (a, b, x) => { x = lim((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const progreso = p => $('#cp').style.setProperty('--p', p + '%');
@@ -361,7 +362,7 @@ function andaSol(dt) {
 /* ---------- sitio actual, cámara y vistas ---------- */
 const O = new OrbitControls(cam, R.domElement); Object.assign(O, { enableDamping: true, dampingFactor: .045, rotateSpeed: .45, zoomSpeed: .6, enablePan: false });
 let vista = 'orbita', vuelo = null, estado = 0, meta = 0, intro = null, pie = false;
-const angosto = () => innerWidth / innerHeight < .8, esLote = () => typeof sitio === 'number', casaA = () => LOTE(sitio).casa;
+const angosto = () => ANCHO / ALTO < .8, esLote = () => typeof sitio === 'number', casaA = () => LOTE(sitio).casa;
 const centro = () => esLote() ? (sitio === 16 ? V(-5, 17, 2) : V(casaA().cen[0], casaA().piso + .5, -casaA().cen[1])) : sitio === 'por' ? lw(POR, 2, 2.4, 0) : V(-6, 18, 32);
 const deFrente = (c, giro, d, h) => { const a = (c.az + giro) * Math.PI / 180; return V(c.cen[0] + Math.sin(a) * d, c.piso + h, -c.cen[1] - Math.cos(a) * d); };
 const interior = k => { const c = casaA(), q = [...c.cam[k]]; if (k === 'terraza' && sitio !== 16) q[0] = Math.max(q[0], Math.min(c.vol[0].r[1] + .35, q[0] + 2.2)); const a = movil && k === 'terraza' ? 72 : movil ? 74 : 62; return [lw(c, q[0], 1.64, q[1]), lw(c, q[2], k === 'terraza' ? 1.45 : 1.72, q[3]), a]; };
@@ -457,12 +458,15 @@ const rotulos = () => RO.forEach(r => {
   if (r.d.classList.contains('lo')) r.d.firstChild.textContent = `Lote ${sitio}`;
   pr.copy(r.p()).project(cam); const ok = (!vuelo || intro || sitio === 'todo' && vuelo.t > .7) && pr.z < 1 && (!pie || cam.position.distanceTo(r.p()) < 85 && limpio(cam.position, r.p(), true)) && Math.abs(pr.x) < (r.mu ? 1.25 : r.f ? .97 : movil ? .5 : .9) && Math.abs(pr.y) < (r.f ? .86 : .78);
   if (r.mu) { const m = movil ? .78 : .93; pr.x = lim(pr.x, -m, m); } if (r.on !== +ok) { r.on = +ok; r.d.style.opacity = r.on; r.d.style.pointerEvents = ok && r.f ? 'auto' : 'none'; }
-  r.d.style.transform = `translate(${(pr.x + 1) / 2 * innerWidth}px,${(1 - pr.y) / 2 * innerHeight - (r.nu ? 0 : 26)}px)`;
+  r.d.style.transform = `translate(${(pr.x + 1) / 2 * ANCHO}px,${(1 - pr.y) / 2 * ALTO - (r.nu ? 0 : 26)}px)`;
 });
 
 /* ---------- composición ---------- */
 const CP = new EffectComposer(R, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: Q.has('cine') ? 4 : movil ? 0 : 2 })); CP.addPass(new RenderPass(E, cam)); if (!movil) CP.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), .05, .6, 4)); CP.addPass(new OutputPass()); if (!movil) CP.addPass(new SMAAPass(1, 1));
-function mide() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); $('#c').style.cssText = `width:${w}px;height:${h}px`; CP.setPixelRatio(R.getPixelRatio()); CP.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); } addEventListener('resize', mide);
+function mide() { medir(); const w = ANCHO, h = ALTO; R.setSize(w, h, false); CP.setPixelRatio(R.getPixelRatio()); CP.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); } addEventListener('resize', mide);
+new ResizeObserver(() => { const c = $('#c'); if (c.clientWidth && (c.clientWidth !== ANCHO || c.clientHeight !== ALTO)) mide(); }).observe($('#c'));
+// Safari ignora el bloqueo de zoom de la página: se frena el pellizco y el doble toque sobre los botones, que dejaban el modelo encogido
+['gesturestart', 'gesturechange', 'gestureend'].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false })); document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false }); document.addEventListener('dblclick', e => e.preventDefault());
 
 /* ---------- selector de lotes: el plano real ---------- */
 { const X = x => (x + 135).toFixed(1), Y = y => (108 - y).toFixed(1), pa = P => 'M' + P.map(p => X(p[0]) + ' ' + Y(p[1])).join('L') + 'Z', [px, py] = glo(POR, 3, 0);
@@ -495,7 +499,7 @@ const chocan = (x, z, m) => estado > .5 && INFO.some(({ casa: c }) => Math.hypot
 function limpio(a, b, muro) { for (let i = 1; i < 14; i++) { const s = i / 14, x = a.x + (b.x - a.x) * s, z = a.z + (b.z - a.z) * s; if (a.y + (b.y - a.y) * s < piso_(x, z) + (muro && chocan(x, z, 0) ? 7 : .05)) return false; } return true; }
 // punto del terreno o de una casa que hay debajo del dedo
 function toca(px, py) {
-  rayo.setFromCamera(new THREE.Vector2(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2), cam); const o = rayo.ray.origin, d = rayo.ray.direction; let t = .3, ok = false;
+  rayo.setFromCamera(new THREE.Vector2(px / ANCHO * 2 - 1, 1 - py / ALTO * 2), cam); const o = rayo.ray.origin, d = rayo.ray.direction; let t = .3, ok = false;
   for (let i = 0; i < 500 && t < 4000; i++) { const g = o.y + d.y * t - piso_(o.x + d.x * t, o.z + d.z * t); if (g <= .02) { ok = true; break; } t += Math.max(.12, g * .45); }
   const c = estado > .5 ? rayo.intersectObjects([...Object.values(casas), porG], true)[0] : null; if (c && (!ok || c.distance < t)) return { p: c.point, casa: true };
   return ok ? { p: o.clone().addScaledVector(d, t), casa: false } : null;
@@ -531,7 +535,7 @@ function pasoLibre(dt) {
   c.addEventListener('pointerdown', e => { if (!e.isPrimary) { tu = t0 = 0; return; } t0 = e.timeStamp; x0 = e.clientX; y0 = e.clientY; });
   c.addEventListener('pointerup', e => { const t = e.timeStamp; if (!e.isPrimary || t - t0 > 280 || Math.hypot(e.clientX - x0, e.clientY - y0) > 14) { tu = 0; return; } if (t - tu < 380 && Math.hypot(e.clientX - xu, e.clientY - yu) < 36) { tu = 0; doble(e.clientX, e.clientY); } else { tu = t; xu = e.clientX; yu = e.clientY; } }); }
 function doble(x, y) { if (intro || ['dentro', 'terraza', 'recepcion'].includes(vista) || vista === 'libre' && vuelo) return; const h = toca(x, y); if (vista !== 'libre') { if (!h) return; entra('todo', 'libre', .01); } acercate(h); }
-{ const a = $('#av'), al = () => acercate(toca(innerWidth / 2, innerHeight * .5)); let t = 0; a.onpointerdown = e => { t = performance.now(); if (pie && !vuelo) { andar = 1; a.setPointerCapture(e.pointerId); } }; const fin = () => { andar = 0; }; a.onpointerup = a.onpointercancel = a.onlostpointercapture = fin; a.onclick = () => { fin(); if (vuelo) return; if (!pie) al(); else if (performance.now() - t < 260) acercate(null); }; a.oncontextmenu = e => e.preventDefault(); $('#su').onclick = sube; $('#aqui').onclick = e => { const k = e.currentTarget.dataset.k; if (k) entra(k === 'por' ? k : +k); }; }
+{ const a = $('#av'), al = () => acercate(toca(ANCHO / 2, ALTO * .5)); let t = 0; a.onpointerdown = e => { t = performance.now(); if (pie && !vuelo) { andar = 1; a.setPointerCapture(e.pointerId); } }; const fin = () => { andar = 0; }; a.onpointerup = a.onpointercancel = a.onlostpointercapture = fin; a.onclick = () => { fin(); if (vuelo) return; if (!pie) al(); else if (performance.now() - t < 260) acercate(null); }; a.oncontextmenu = e => e.preventDefault(); $('#su').onclick = sube; $('#aqui').onclick = e => { const k = e.currentTarget.dataset.k; if (k) entra(k === 'por' ? k : +k); }; }
 const TEC = { ArrowUp: [1, 0], KeyW: [1, 0], ArrowDown: [-1, 0], KeyS: [-1, 0], ArrowLeft: [0, -1], KeyA: [0, -1], ArrowRight: [0, 1], KeyD: [0, 1] };
 addEventListener('keydown', e => { const k = TEC[e.code]; if (!k || vista !== 'libre' || !pie || e.target.closest?.('input,#sel')) return; e.preventDefault(); if (k[0]) andar = k[0]; else girar = k[1]; }); addEventListener('keyup', e => { const k = TEC[e.code]; if (k) k[0] ? andar = 0 : girar = 0; }); addEventListener('blur', () => { andar = girar = 0; });
 
