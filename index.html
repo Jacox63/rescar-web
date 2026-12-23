@@ -425,7 +425,7 @@ if(PIXEL_ID){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callM
 <div class="modal" id="politica" role="dialog" aria-modal="true"><div>
   <h3>Política de tratamiento de datos</h3>
   <p>RESCAR Propiedad Raíz recoge tu nombre, celular, correo y mensaje solo para contactarte sobre la información que pediste y sobre sus proyectos inmobiliarios.</p>
-  <p>Para medir las visitas a esta página y mostrar nuestros anuncios usamos el píxel de Meta (Facebook e Instagram), que guarda cookies en tu navegador. Puedes bloquearlas o borrarlas desde la configuración de tu navegador.</p>
+  <p>Para medir las visitas a esta página y al recorrido 3D (tiempo, partes que se ven y botones que se tocan) y mostrar nuestros anuncios usamos el píxel de Meta (Facebook e Instagram), que guarda cookies en tu navegador. Puedes bloquearlas o borrarlas desde la configuración de tu navegador.</p>
   <p>Si nos escribes por Instagram, usamos ManyChat para responderte automáticamente y, si nos autorizas, guardamos tu usuario y las respuestas que nos des (plazo de compra, presupuesto y día preferido de visita), solo para atender tu solicitud. ManyChat, Meta y Google pueden almacenar estos datos en servidores fuera de Colombia, con las medidas de seguridad de esos proveedores.</p>
   <p>Tus datos no se venden. Solo los tratan, por nuestra cuenta, los proveedores que usamos para atenderte (Meta, ManyChat y Google, que recibe los formularios de esta página). Puedes conocer, actualizar, rectificar o pedir que eliminemos tus datos en cualquier momento escribiendo al WhatsApp +57 314 613 2743, como lo establece la Ley 1581 de 2012 y el Decreto 1377 de 2013.</p>
   <button class="btn btn-verde" style="justify-self:start" onclick="this.closest('.modal').classList.remove('on')">Entendido</button></div></div>
@@ -526,5 +526,6 @@ $('#form').onsubmit=async e=>{e.preventDefault();const f=e.target,err=$('#err');
   if(!guardado){$('#ok p').textContent='No pudimos registrar tus datos automáticamente. Envíanos el mensaje por WhatsApp para atenderte de inmediato:'}
   if(typeof fbq==='function')fbq('track','Lead');};
 </script>
+<script defer src="/medir.js?v=b5963deb"></script>
 </body>
 </html>
