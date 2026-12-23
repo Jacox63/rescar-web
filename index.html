@@ -232,8 +232,8 @@ if(PIXEL_ID){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callM
 <main>
 <!-- PORTADA -->
 <section class="hero" id="inicio">
-  <img class="poster" src="vid/hero.webp" alt="" aria-hidden="true">
-  <video id="heroVid" autoplay muted loop playsinline preload="metadata" poster="vid/hero.webp" aria-hidden="true"></video>
+  <picture><source media="(max-width:760px)" srcset="vid/hero_lm.webp"><img class="poster" src="vid/hero.webp" fetchpriority="high" alt="" aria-hidden="true"></picture>
+  <video id="heroVid" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
   <div class="cont gut"><div class="wrap">
     <p class="eyebrow rv">RESCAR · Propiedad raíz</p>
     <h1 class="rv d1">Tierra para construir <em>tu próxima historia</em></h1>
@@ -256,7 +256,7 @@ if(PIXEL_ID){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callM
       <p class="lead">Trabajamos pocos proyectos y los mostramos completos: fotos y videos reales con fecha, plano, precios y avance de obra.</p></div>
     <div class="proyectos">
       <a class="pcard rv" href="#la-virginia">
-        <img src="img/IMG_6389.webp" alt="Lotes de La Virginia con montaña al fondo" loading="lazy">
+        <img src="img/IMG_6389.webp" srcset="img/IMG_6389_g.webp 1080w, img/IMG_6389.webp 2000w" sizes="(max-width:760px) 400px, 50vw" alt="Lotes de La Virginia con montaña al fondo" loading="lazy">
         <div class="info">
           <img class="lv" src="img/logo-full.svg" alt="La Virginia, condominio campestre">
           <div class="chips"><span class="chip cobre">Preventa</span><span class="chip" data-stat="disp">11 de 16 disponibles</span><span class="chip" data-stat="rango">1.402 a 3.575 m²</span><span class="chip" data-stat="desde">Desde $645 M</span></div>
@@ -298,7 +298,7 @@ if(PIXEL_ID){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callM
       <div class="filtros" id="filtros"><button class="on" data-f="todos">Todos</button><button data-f="disponible">Solo disponibles</button><button data-f="area">Más grandes</button><button data-f="precio">Menor precio</button></div></div>
     <div class="planobox">
       <div class="plano rv">
-        <svg id="plan" viewBox="0 0 2000 2050" role="group" aria-label="Plano de La Virginia con 16 lotes"><image href="img/plano_v24.jpg" x="0" y="0" width="2000" height="2050" preserveAspectRatio="none"/><g id="lotesG"></g></svg>
+        <svg id="plan" viewBox="0 0 2000 2050" role="group" aria-label="Plano de La Virginia con 16 lotes"><image href="img/plano_v24.webp" x="0" y="0" width="2000" height="2050" preserveAspectRatio="none"/><g id="lotesG"></g></svg>
         <div class="leyenda"><span><i style="background:rgba(14,58,50,.7)"></i>Disponible</span><span><i style="background:rgba(185,138,93,.9)"></i>Seleccionado</span><span><i style="background:rgba(120,120,120,.6)"></i>Vendido</span><span id="actualizado"></span></div>
       </div>
       <aside class="ficha rv d1" id="ficha" aria-live="polite"></aside>
@@ -479,7 +479,7 @@ let LOTES=[],sel=null,fotoI=0;
 const ficha=$('#ficha');
 function verLote(l){if(sel&&sel.id!==l.id&&typeof fbq==='function')fbq('track','ViewContent',{content_name:'Lote '+l.id,content_category:'La Virginia'});sel=l;fotoI=0;$$('#plan .lote').forEach(p=>p.classList.toggle('sel',+p.dataset.id===l.id));pintarFicha()}
 function pintarFicha(){const l=sel;if(!l)return;const v=l.estado==='vendido';
-  const foto=l.fotos.length?`<img src="${l.fotos[fotoI]}" alt="Lote ${l.id}, foto real"><span class="sello">Foto real · 9 nov 2026</span>${l.fotos.length>1?'<button class="nav prev" aria-label="Foto anterior">‹</button><button class="nav next" aria-label="Foto siguiente">›</button>':''}`:`<div class="sinfoto">Fotos del lote ${l.id} muy pronto.<br>Ven a conocerlo en persona.</div>`;
+  const foto=l.fotos.length?`<img src="${innerWidth<=760?l.fotos[fotoI].replace('.webp','_g.webp'):l.fotos[fotoI]}" alt="Lote ${l.id}, foto real"><span class="sello">Foto real · 9 nov 2026</span>${l.fotos.length>1?'<button class="nav prev" aria-label="Foto anterior">‹</button><button class="nav next" aria-label="Foto siguiente">›</button>':''}`:`<div class="sinfoto">Fotos del lote ${l.id} muy pronto.<br>Ven a conocerlo en persona.</div>`;
   ficha.innerHTML=`<div class="fotos">${foto}</div><div class="cuerpo"><div><span class="estado ${v?'vendido':''}">${v?'Vendido':l.estado==='reservado'?'Reservado':'Disponible'}</span></div><h3>Lote ${l.id}</h3>
   <div class="dl"><div><span>Área</span><b>${m2(l.area)}</b></div><div><span>Precio</span><b>${v?'—':l.precio?fmt(l.precio):'Consultar'}</b></div>
   ${!v&&l.precio?`<div><span>Precio por m²</span><b>$${Math.round(l.precio/l.area/1000).toLocaleString('es-CO')} mil</b></div>`:''}</div>
